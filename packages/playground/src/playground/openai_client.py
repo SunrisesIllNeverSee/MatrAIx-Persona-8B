@@ -46,7 +46,12 @@ class ChatClient(Protocol):
 
 
 class OpenAIChatClient:
-    """OpenAI v1 client (`from openai import OpenAI`) using JSON response mode."""
+    """OpenAI v1 client (`from openai import OpenAI`) using JSON response mode.
+
+    When ``text_mode=True``, skips ``response_format`` (for models that don't
+    support JSON mode) and parses JSON from the raw text output via
+    ``coerce_json``.
+    """
 
     def __init__(
         self,
@@ -56,9 +61,11 @@ class OpenAIChatClient:
         api_key: Optional[str] = None,
         base_url: Optional[str] = None,
         temperature: float = 0.7,
+        text_mode: bool = False,
     ) -> None:
         self.model = model
         self.temperature = temperature
+        self.text_mode = text_mode
         if client is None:
             from openai import OpenAI  # lazy: tests inject a fake
 
@@ -73,12 +80,13 @@ class OpenAIChatClient:
     def complete_json(self, system: str, user: str) -> Dict[str, Any]:
         kwargs: Dict[str, Any] = {
             "model": self.model,
-            "response_format": {"type": "json_object"},
             "messages": [
                 {"role": "system", "content": system},
                 {"role": "user", "content": user},
             ],
         }
+        if not self.text_mode:
+            kwargs["response_format"] = {"type": "json_object"}
         if openai_model_supports_custom_temperature(self.model):
             kwargs["temperature"] = self.temperature
         completion = self._client.chat.completions.create(**kwargs)

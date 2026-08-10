@@ -146,6 +146,40 @@ def _llm_proxy_base_url() -> str:
     ).strip()
 
 
+def groq_openai_client_kwargs(model: str) -> Dict[str, str]:
+    """OpenAI SDK kwargs for Groq's OpenAI-compatible chat endpoint."""
+    api_key = (os.environ.get("GROQ_API_KEY") or "").strip()
+    if not api_key:
+        raise RuntimeError(
+            "GROQ_API_KEY is required for persona model {!r}".format(model)
+        )
+    base_url = (
+        os.environ.get("GROQ_API_BASE")
+        or os.environ.get("LLM_BASE_URL")
+        or "https://api.groq.com/openai/v1"
+    ).strip()
+    bare_model = model.split("/", 1)[1] if model.startswith("groq/") else model
+    return {
+        "model": bare_model,
+        "api_key": api_key,
+        "base_url": base_url,
+    }
+
+
+# Groq models that don't support response_format={"type": "json_object"}.
+# These use text_mode (plain text + coerce_json) instead.
+_GROQ_TEXT_MODE_MODELS = frozenset({
+    "qwen/qwen3.6-27b",
+    "qwen/qwen3-32b",
+    "qwen3.6-27b",
+    "qwen3-32b",
+})
+
+
+def _groq_needs_text_mode(bare_model: str) -> bool:
+    return bare_model.lower() in _GROQ_TEXT_MODE_MODELS
+
+
 def build_json_client(model: str, *, temperature: float = 0.7) -> Any:
     """Return a JSON-mode client for a configured persona model string."""
     value = (model or "openai/gpt-4o-mini").strip()
@@ -162,6 +196,16 @@ def build_json_client(model: str, *, temperature: float = 0.7) -> Any:
             api_key=kwargs["api_key"],
             base_url=kwargs["base_url"],
             temperature=temperature,
+        )
+    if value.startswith("groq/"):
+        kwargs = groq_openai_client_kwargs(value)
+        text_mode = _groq_needs_text_mode(kwargs["model"])
+        return OpenAIChatClient(
+            model=kwargs["model"],
+            api_key=kwargs["api_key"],
+            base_url=kwargs["base_url"],
+            temperature=temperature,
+            text_mode=text_mode,
         )
     if value.startswith("openai/"):
         return OpenAIChatClient(

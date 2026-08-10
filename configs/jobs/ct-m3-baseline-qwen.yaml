@@ -1,0 +1,27 @@
+# CT M3 — Baseline run with Groq Qwen (text-mode fallback)
+# Qwen doesn't support JSON mode on Groq; uses text_mode + coerce_json.
+#
+#   cd _00matraix/core
+#   export GROQ_API_KEY=...
+#   export MATRIX_SURVEY_TASK_PATH=application/tasks/example-survey_product-feedback
+#   uv run harbor run -c configs/jobs/ct-m3-baseline-qwen.yaml
+
+job_name: ct-m3-baseline-qwen
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 2.0
+n_concurrent_trials: 1
+quiet: false
+
+environment:
+  type: host
+  delete: true
+
+agents:
+  - name: persona-json-survey
+    model_name: groq/qwen/qwen3.6-27b
+    kwargs:
+      persona_path: persona/datasets/matraix-persona-dev-sample/persona_0042.yaml
+
+tasks:
+  - path: application/tasks/example-survey_product-feedback

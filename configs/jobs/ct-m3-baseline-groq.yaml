@@ -1,0 +1,29 @@
+# CT M3 — Baseline run with Groq Llama model
+# Persona 0042 (Casey Brooks) takes the product-feedback survey.
+# Uses persona-json-survey (native litellm agent, no Docker/Anthropic needed).
+# Note: qwen/qwen3.6-27b doesn't support JSON mode on Groq; using llama for baseline.
+#
+#   cd _00matraix/core
+#   export GROQ_API_KEY=...
+#   export MATRIX_SURVEY_TASK_PATH=application/tasks/example-survey_product-feedback
+#   uv run harbor run -c configs/jobs/ct-m3-baseline-groq.yaml
+
+job_name: ct-m3-baseline-groq
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 2.0
+n_concurrent_trials: 1
+quiet: false
+
+environment:
+  type: host
+  delete: true
+
+agents:
+  - name: persona-json-survey
+    model_name: groq/llama-3.3-70b-versatile
+    kwargs:
+      persona_path: persona/datasets/matraix-persona-dev-sample/persona_0042.yaml
+
+tasks:
+  - path: application/tasks/example-survey_product-feedback
