@@ -1,6 +1,6 @@
 # CT M3 — Paraphrase transformation with Groq Qwen (text-mode)
 #
-#   cd _00matraix/core
+#   cd _01ct/core
 #   export GROQ_API_KEY=...
 #   export MATRIX_SURVEY_TASK_PATH=application/tasks/ct-m3-paraphrase
 #   uv run harbor run -c configs/jobs/ct-m3-paraphrase-qwen.yaml

@@ -3,7 +3,7 @@
 # Uses persona-json-survey (native litellm agent, no Docker/Anthropic needed).
 # Note: qwen/qwen3.6-27b doesn't support JSON mode on Groq; using llama for baseline.
 #
-#   cd _00matraix/core
+#   cd _01ct/core
 #   export GROQ_API_KEY=...
 #   export MATRIX_SURVEY_TASK_PATH=application/tasks/example-survey_product-feedback
 #   uv run harbor run -c configs/jobs/ct-m3-baseline-groq.yaml
