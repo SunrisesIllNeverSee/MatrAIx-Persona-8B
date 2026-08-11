@@ -1,0 +1,25 @@
+# P1 smoke test — survey task with Groq. Documents output schema + telemetry.
+# Telemetry will be PARTIAL (Groq has no cache read/write).
+#
+#   GROQ_API_KEY=... uv run harbor run -c configs/jobs/example-job-recipe/p1-groq-survey-smoke.yaml
+
+job_name: p1-groq-survey-smoke
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 2.0
+n_concurrent_trials: 1
+quiet: false
+
+environment:
+  type: docker
+  delete: true
+
+agents:
+  - name: persona-json-survey
+    model_name: groq/llama-3.3-70b-versatile
+    kwargs:
+      persona_path: persona/datasets/matraix-persona-dev-sample/persona_0042.yaml
+      survey_task_path: application/tasks/example-survey_product-feedback
+
+tasks:
+  - path: application/tasks/example-survey_product-feedback
